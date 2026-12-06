@@ -1,0 +1,123 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+node_modules
+dist
+dist-ssr
+*.local
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# Local AI-agent runtime state
+.claude-flow/
+.claude/
+
+# Excalidraw fonts, copied out of node_modules by vite.config.js on every
+# build/dev start. Generated, never edited by hand.
+public/excalidraw-assets/
+
+# Pyodide runtime for the code sandbox, copied out of node_modules by
+# vite.config.js on every build/dev start.
+public/sandbox/pyodide/
+
+# Claude Code scratch worktrees
+.claude/worktrees/
+
+# Security review output. Names live weaknesses and unfixed findings, and this
+# repository is public — keep it on the reviewer's machine, never in the repo.
+SECURITY_REVIEW.md
+
+/node_modules
+
+# Environment variables
+.env
+.Env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+!.env.example
+# Logs
+logs/
+*.log
+npm-debug.log*
+
+# Dev data
+/dev-data
+/Entity_Map
+/Notes
+
+# Uploads
+uploads/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+
+#files 
+/additional-features
+
+# Markdown docs
+*.md
+!/AGENTS.md
+/
+
+# AI agent folders
+.kilo
+/.kilo
+.claude/
+.kiro/
+.cursor/
+.windsurf/
+.copilot/
+.continue/
+.cody/
+.aider/
+
+# IDE
+/.vscode
+.ecosystem.config.js
+
+# Seed
+/seed-data.js
+
+# Vector DB
+ruvector.db
+
+# Tests
+/tests
+/test
+*.test.js
+*.spec.js
+
+# Frontend guides
+/CURRICULUM_FRONTEND_GUIDE.md
+
+# Reproducible integration tests used by CI
+!/tests/
+!/tests/*.test.js
+
+# Local AI-agent runtime state
+.claude-flow/
