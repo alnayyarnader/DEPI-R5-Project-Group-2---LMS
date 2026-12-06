@@ -1,0 +1,7 @@
+- hosts: all
+  roles:
+    - prerequisites
+    - k8s-cluster-creation
+    - deploy-database
+    - deploy-backend
+    - deploy-frontend

@@ -1,0 +1,38 @@
+- name: Apply Frontend Deployment
+  kubernetes.core.k8s:
+    state: present
+    definition: "{{ lookup('template', 'frontend-depolyment.yaml') | from_yaml }}"
+    validate_certs: "{{ k8s_validate_tls_certs }}"
+
+
+- name: Apply Frontend Service
+  kubernetes.core.k8s:
+    state: present
+    definition: "{{ lookup('template', 'frontend-service.yaml') | from_yaml }}"
+    validate_certs: "{{ k8s_validate_tls_certs }}"
+
+
+- name: Wait for Nginx Ingress Controller Pod to be Ready
+  ansible.builtin.command:
+    cmd: >
+      kubectl wait --namespace ingress-nginx
+      --for=condition=ready pod
+      --selector=app.kubernetes.io/component=controller
+      --timeout=90s
+  register: ingress_wait
+  retries: 3
+  delay: 10
+  until: ingress_wait.rc == 0
+  changed_when: false
+
+
+- name: Wait 10 seconds for Admission Webhook endpoint propagation till proceed to next ansible task
+  ansible.builtin.pause:
+    seconds: 10
+
+
+- name: Apply ingress manifest dynamically based on the chosen environment
+  kubernetes.core.k8s:
+    state: present
+    definition: "{{ lookup('template', 'ingress.yaml') | from_yaml }}"
+    validate_certs: "{{ k8s_validate_tls_certs }}"

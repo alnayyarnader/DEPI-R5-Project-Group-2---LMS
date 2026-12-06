@@ -1,0 +1,323 @@
+/* =====================================================================
+   ERROR PAGES — Neo-Brutalist (matches the design system in src/index.css)
+   401 Unauthorized | 403 Forbidden | 404 Not Found
+
+   Tokens only. No gradients, no blur, no soft shadows — the global theme
+   replaced all three with flat fills, hard borders and offset shadows.
+   ===================================================================== */
+
+/* ─── Full-screen wrapper ─── */
+.error-page-wrapper {
+  min-height: 100vh;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem;
+  background-color: var(--bg-primary);
+  /* Same dot grid the global body uses, repeated here so the page keeps it
+     even when mounted inside a container that paints its own background. */
+  background-image: radial-gradient(circle, var(--dot-color) 1px, transparent 1px);
+  background-size: 24px 24px;
+  position: relative;
+  overflow: hidden;
+}
+
+/* ─── Decorative background shapes ─────────────────────────────────────
+   Brutalism has no blurred orbs. These are hard-edged blocks carrying the
+   same border and offset shadow as every card, held at low opacity so they
+   read as wallpaper rather than content. Class names kept for the markup. */
+.error-bg-orb {
+  position: absolute;
+  border: var(--border-width) solid var(--border-color);
+  box-shadow: var(--shadow-lg);
+  opacity: 0.14;
+  animation: error-orb-float 14s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.error-bg-orb-1 {
+  width: 260px;
+  height: 260px;
+  background: var(--brand-primary);
+  border-radius: var(--radius-md);
+  top: -70px;
+  right: -60px;
+  animation-delay: 0s;
+}
+
+.error-bg-orb-2 {
+  width: 200px;
+  height: 200px;
+  background: var(--info);
+  border-radius: 50%;
+  bottom: -60px;
+  left: -50px;
+  animation-delay: -5s;
+}
+
+.error-bg-orb-3 {
+  width: 130px;
+  height: 130px;
+  background: var(--warning);
+  border-radius: var(--radius-sm);
+  top: 16%;
+  left: 12%;
+  animation-delay: -9s;
+}
+
+@keyframes error-orb-float {
+  0%, 100% { transform: translate(0, 0) rotate(0deg); }
+  33%      { transform: translate(18px, -14px) rotate(6deg); }
+  66%      { transform: translate(-14px, 10px) rotate(-4deg); }
+}
+
+/* ─── Card ─────────────────────────────────────────────────────────────
+   Compounded with .glass-panel (which the global theme redefines as the
+   brutalist card) so these overrides win regardless of stylesheet order. */
+.error-page-card.glass-panel {
+  position: relative;
+  z-index: 1;
+  text-align: center;
+  max-width: 480px;
+  width: 100%;
+  padding: 3rem 2.5rem;
+  background: var(--card-bg);
+  border: var(--card-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-lg);
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 0.35s ease, transform 0.35s ease;
+}
+
+/* The global .glass-panel lifts on hover. A full-page error card is not an
+   interactive surface, so it stays put. */
+.error-page-card.glass-panel:hover {
+  transform: translateY(0);
+  box-shadow: var(--shadow-lg);
+}
+
+.error-page-card.error-page-animate-in {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* ─── Icon badge ─── */
+.error-page-icon-ring {
+  width: 92px;
+  height: 92px;
+  border: var(--border-width) solid var(--border-color);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 1.75rem;
+  position: relative;
+}
+
+.error-page-icon-inner {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Colour variants — flat tints, no gradients */
+.error-page-icon--warning {
+  color: var(--warning);
+  background: var(--accent-orange);
+}
+
+.error-page-icon--danger {
+  color: var(--error);
+  background: var(--accent-rose);
+}
+
+.error-page-icon--brand {
+  color: var(--brand-primary);
+  background: var(--brand-light);
+}
+
+/* ─── Error code ───────────────────────────────────────────────────────
+   index.css states gradient text is replaced by solid-colour bold, so the
+   number is a flat fill with a hard offset shadow instead of a clip. */
+.error-page-code {
+  font-family: var(--font-heading);
+  font-size: 4.5rem;
+  font-weight: 900;
+  line-height: 1;
+  margin: 0 0 0.5rem;
+  letter-spacing: -0.02em;
+  text-shadow: 4px 4px 0 var(--shadow-color);
+}
+
+.error-page-code--warning { color: var(--warning); }
+.error-page-code--danger  { color: var(--error); }
+.error-page-code--brand   { color: var(--brand-primary); }
+
+/* ─── Title & description ─── */
+.error-page-title {
+  font-family: var(--font-heading);
+  font-size: 1.4rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin: 0 0 0.75rem;
+  color: var(--text-primary);
+}
+
+.error-page-desc {
+  font-size: 0.95rem;
+  line-height: 1.7;
+  color: var(--text-secondary);
+  margin: 0;
+}
+
+/* ─── Divider ─── */
+.error-page-divider {
+  width: 64px;
+  height: 4px;
+  border-radius: 0;
+  background: var(--border-color);
+  margin: 2rem auto;
+  opacity: 1;
+}
+
+/* ─── Action buttons ───────────────────────────────────────────────────
+   Same shape and motion contract as the global .nb-btn. */
+.error-page-actions {
+  display: flex;
+  gap: 0.75rem;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.error-page-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1.4rem;
+  border: var(--card-border);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-sm);
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    transform 0.1s ease,
+    box-shadow 0.1s ease,
+    background-color 0.16s ease,
+    border-color 0.16s ease,
+    color 0.16s ease;
+}
+
+.error-page-btn:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: var(--shadow-md);
+}
+
+.error-page-btn:active {
+  transform: translate(2px, 2px);
+  box-shadow: none;
+}
+
+.error-page-btn--primary {
+  color: #FFFFFF;
+}
+
+/* Filled variants — flat colour, white label held on hover so it never
+   disappears into its own fill. */
+.error-page-btn--warning,
+.error-page-btn--warning:hover {
+  background: var(--warning);
+  color: #FFFFFF;
+}
+
+.error-page-btn--danger-fill,
+.error-page-btn--danger-fill:hover {
+  background: var(--error);
+  color: #FFFFFF;
+}
+
+.error-page-btn--brand-fill,
+.error-page-btn--brand-fill:hover {
+  background: var(--brand-primary);
+  color: #FFFFFF;
+}
+
+/* The outlined variant picks up the brand on rim and label, matching
+   .nb-btn-secondary rather than darkening a fill it does not have. */
+.error-page-btn--ghost {
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+}
+
+.error-page-btn--ghost:hover {
+  background: var(--bg-tertiary);
+  border-color: var(--brand-primary);
+  color: var(--brand-primary);
+}
+
+/* ─── Responsive ─── */
+@media (max-width: 480px) {
+  .error-page-card.glass-panel {
+    padding: 2.25rem 1.5rem;
+  }
+
+  .error-page-code {
+    font-size: 3.5rem;
+    text-shadow: 3px 3px 0 var(--shadow-color);
+  }
+
+  .error-page-title {
+    font-size: 1.15rem;
+  }
+
+  .error-page-icon-ring {
+    width: 76px;
+    height: 76px;
+  }
+
+  .error-page-icon-ring svg {
+    width: 36px;
+    height: 36px;
+  }
+
+  .error-page-actions {
+    flex-direction: column;
+  }
+
+  .error-page-btn {
+    width: 100%;
+  }
+
+  .error-bg-orb-1 { width: 180px; height: 180px; }
+  .error-bg-orb-2 { width: 140px; height: 140px; }
+  .error-bg-orb-3 { width: 90px;  height: 90px; }
+}
+
+/* ─── Motion preferences ─── */
+@media (prefers-reduced-motion: reduce) {
+  .error-bg-orb {
+    animation: none;
+  }
+
+  .error-page-card.glass-panel {
+    transition: none;
+    opacity: 1;
+    transform: none;
+  }
+
+  .error-page-btn:hover,
+  .error-page-btn:active {
+    transform: none;
+  }
+}

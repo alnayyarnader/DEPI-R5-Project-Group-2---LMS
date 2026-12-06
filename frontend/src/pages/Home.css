@@ -1,0 +1,429 @@
+/* =====================================================================
+   HOME & ABOUT — WARM, FRIENDLY LANDING PAGES
+   ===================================================================== */
+
+.home-container {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 4rem 2rem;
+  overflow-x: hidden;
+}
+
+.home-container:not(.is-home-page) {
+  padding-top: 8rem; /* push down pages so floating navbar doesn't cover content */
+}
+
+.home-container.is-home-page {
+  padding-top: 0;
+  padding-left: 0;
+  padding-right: 0;
+}
+
+/* Landing pages use Nunito for a warmer, friendlier feel */
+.home-container,
+.home-container h1,
+.home-container h2,
+.home-container h3 {
+  --font-heading: 'Nunito', sans-serif;
+  font-family: var(--font-heading);
+}
+
+/* ══════════════════════════════════════════════════════════════
+   HERO
+══════════════════════════════════════════════════════════════ */
+.hero-section-wrapper {
+  position: relative;
+  /* The hero runs the full width of the viewport. It is the one band on the
+     page that does: everything below it is bounded to the rails' box, so the
+     hero reads as the opening the rest of the page is set inside rather than
+     as the first of a stack of panels. The lattice below still holds the
+     rails' width, so the drawing stays on the page's grid even though the
+     surface it is drawn on does not. */
+  width: 100%;
+  /* The opening holds the screen. min-height rather than height, so a short
+     window grows the band instead of clipping the copy out of it, and svh so
+     mobile browser chrome cannot push the bottom out of view. */
+  min-height: 100vh;
+  min-height: 100svh;
+  padding: 8rem 2rem 4.5rem; /* top padding clears the floating navbar */
+  overflow: hidden;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  background-color: var(--hero-ink);
+  /* Only the closing edge is drawn. At full width the side edges are the
+     window, and a rim around the whole thing would put a hairline against the
+     browser chrome for no reason. */
+  box-shadow: inset 0 -1px 0 0 var(--hero-line);
+  transition: background-color 0.3s ease;
+
+  /* The panel and the lines drawn on it. Each skin stays in its own key: in
+     daylight the panel is white on tinted paper and the lines are ink; at
+     night the panel is ink and the lines are paper. Lines are always the
+     opposite surface at low alpha, the way a drafting sheet is printed —
+     never a separate hue. */
+  --hero-ink: #f1f6fe;
+  --hero-line: rgba(37, 99, 235, 0.18);
+  --hero-line-soft: rgba(37, 99, 235, 0.09);
+  --hero-on-ink: #0f172a;
+  --hero-on-ink-dim: #475569;
+  --hero-on-ink-accent: #2563eb;
+  --hero-lift: rgba(255, 255, 255, 0.85);
+  --hero-tint-a: rgba(37, 99, 235, 0.13);
+  --hero-tint-b: rgba(168, 85, 247, 0.09);
+  --hero-dot: rgba(37, 99, 235, 0.5);
+  --hero-link: rgba(37, 99, 235, 0.16);
+  --hero-badge-bg: rgba(37, 99, 235, 0.08);
+  --hero-badge-border: var(--border-color);
+  --hero-badge-shadow: 2px 2px 0 var(--shadow-color);
+}
+
+/* At night the page is already navy, so the panel has to go deeper than the
+   page or it stops reading as a separate surface at all. */
+[data-theme='dark'] .hero-section-wrapper {
+  --hero-ink: #05080f;
+  --hero-line: rgba(248, 250, 252, 0.13);
+  --hero-line-soft: rgba(248, 250, 252, 0.07);
+  --hero-on-ink: #f8fafc;
+  --hero-on-ink-dim: #94a3b8;
+  --hero-on-ink-accent: #60a5fa;
+  --hero-lift: rgba(59, 130, 246, 0.1);
+  --hero-tint-a: rgba(59, 130, 246, 0.16);
+  --hero-tint-b: rgba(168, 85, 247, 0.12);
+  --hero-dot: rgba(147, 197, 253, 0.62);
+  --hero-link: rgba(96, 165, 250, 0.2);
+  --hero-badge-bg: rgba(96, 165, 250, 0.12);
+  --hero-badge-border: rgba(96, 165, 250, 0.32);
+  --hero-badge-shadow: none;
+}
+
+/* Horizontals, at the same stops the source uses, plus a wash a few percent
+   above the ink so the headline sits in the lit part of the slab. */
+.hero-section-wrapper::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image:
+    /* A lit centre so the headline sits in the brightest part of the panel. */
+    radial-gradient(58% 46% at 50% 42%, var(--hero-lift) 0%, transparent 70%),
+    linear-gradient(var(--hero-line-soft), var(--hero-line-soft)),
+    linear-gradient(var(--hero-line-soft), var(--hero-line-soft));
+  background-size: auto, 100% 1px, 100% 1px;
+  background-position: 0 0, 0 29.41%, 0 70.59%;
+  background-repeat: no-repeat;
+}
+
+/* Two coloured washes that drift on a long loop, so the panel is never quite
+   the same colour twice. Transform-only, so it stays on the compositor and
+   costs nothing per frame; blurred hard enough that the shapes themselves
+   are never legible, only the tint they leave behind. */
+.hero-section-wrapper::after {
+  content: '';
+  position: absolute;
+  z-index: 0;
+  pointer-events: none;
+  inset: -25%;
+  background-image:
+    radial-gradient(34% 40% at 26% 32%, var(--hero-tint-a) 0%, transparent 68%),
+    radial-gradient(30% 36% at 76% 68%, var(--hero-tint-b) 0%, transparent 68%);
+  filter: blur(38px);
+  will-change: transform;
+  animation: hero-wash 26s ease-in-out infinite alternate;
+}
+
+@keyframes hero-wash {
+  from { transform: translate3d(-3%, -2%, 0) scale(1); }
+  to { transform: translate3d(4%, 3%, 0) scale(1.12); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-section-wrapper::after {
+    animation: none;
+  }
+}
+
+/* Verticals. Kept outside the 860px text column, and only once there is width
+   to spare — below that they would fall through the headline, which is the one
+   thing a lattice must never do. */
+.hero-lattice {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100%;
+  max-width: var(--hm-max, 78rem);
+  z-index: 0;
+  pointer-events: none;
+  display: none;
+  background-image:
+    linear-gradient(var(--hero-line), var(--hero-line)),
+    linear-gradient(var(--hero-line), var(--hero-line)),
+    /* two rules stopped partway: the lattice is drafted, not tiled */
+    linear-gradient(var(--hero-line-soft), var(--hero-line-soft)),
+    linear-gradient(var(--hero-line-soft), var(--hero-line-soft));
+  background-size: 1px 100%, 1px 100%, 1px 30%, 1px 30%;
+  background-position: 11% 0, 89% 0, 4% 8%, 96% 62%;
+  background-repeat: no-repeat;
+}
+
+@media (min-width: 1180px) {
+  .hero-lattice {
+    display: block;
+  }
+}
+
+/* Hung on the left column, the way the plates below label their figures. */
+.hero-tick {
+  position: absolute;
+  left: 11%;
+  bottom: 12%;
+  white-space: nowrap;
+}
+
+@media (max-width: 768px) {
+  .hero-section-wrapper {
+    padding: 8rem 1rem 4rem;
+  }
+}
+
+/* Above the washes, below the copy: the points are the top layer of the
+   backdrop, not part of it. */
+.hero-section-wrapper .hero-field {
+  z-index: 1;
+}
+
+.hero-section {
+  max-width: 860px;
+  position: relative;
+  z-index: 2;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+/* The hero carries its own surface, so its text reads off that surface rather
+   than off the page's tokens — the two agree in daylight and part company at
+   night, where the panel is darker than the page behind it. */
+.hero-section-wrapper .hero-title {
+  color: var(--hero-on-ink);
+}
+
+.hero-section-wrapper .hero-accent {
+  color: var(--hero-on-ink-accent);
+}
+
+.hero-section-wrapper .hero-subtitle {
+  color: var(--hero-on-ink-dim);
+}
+
+.hero-section-wrapper .hero-stat .stat-value {
+  color: var(--hero-on-ink-accent);
+}
+
+.hero-section-wrapper .hero-stat .stat-label {
+  color: var(--hero-on-ink-dim);
+}
+
+.hero-section-wrapper .hero-badge {
+  background: var(--hero-badge-bg);
+  color: var(--hero-on-ink-accent);
+  border-color: var(--hero-badge-border);
+  box-shadow: var(--hero-badge-shadow);
+}
+
+.hero-section-wrapper .hm-tick {
+  color: var(--hero-on-ink-dim);
+  border-left-color: var(--hero-on-ink-accent);
+}
+
+.hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.4rem 1rem;
+  background: var(--brand-light);
+  color: var(--brand-primary);
+  border: 2px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  font-size: 0.78rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-bottom: 1.5rem;
+  box-shadow: 2px 2px 0 var(--shadow-color);
+}
+
+.hero-title {
+  font-family: var(--font-heading);
+  font-size: 3.8rem;
+  font-weight: 900;
+  line-height: 1.1;
+  margin-bottom: 1.25rem;
+  color: var(--text-primary);
+  letter-spacing: -0.01em;
+}
+
+.hero-accent {
+  color: var(--brand-primary);
+}
+
+.hero-subtitle {
+  font-size: 1.1rem;
+  color: var(--text-secondary);
+  max-width: 640px;
+  line-height: 1.75;
+  margin-bottom: 2.5rem;
+}
+
+.hero-actions {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin-bottom: 3.5rem;
+}
+
+.hero-actions .nb-btn i {
+  margin-right: 0.3rem;
+}
+
+/* ─── Hero Stats ─── */
+.hero-stats {
+  display: flex;
+  gap: 3rem;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.hero-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.2rem;
+}
+
+.stat-value {
+  font-family: var(--font-heading);
+  font-size: 2rem;
+  font-weight: 900;
+  color: var(--brand-primary);
+  line-height: 1;
+}
+
+.stat-label {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-weight: 700;
+}
+
+/* ══════════════════════════════════════════════════════════════
+   SHARED SECTION WRAPPER
+══════════════════════════════════════════════════════════════ */
+
+.section-title {
+  font-family: var(--font-heading);
+  font-size: 2.1rem;
+  font-weight: 900;
+  text-align: center;
+  margin-bottom: 0.5rem;
+  color: var(--text-primary);
+  letter-spacing: -0.01em;
+}
+
+/* ══════════════════════════════════════════════════════════════
+   COURSE / TRACK CARDS
+══════════════════════════════════════════════════════════════ */
+
+.course-card {
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  border-top: 4px solid var(--accent, var(--brand-primary));
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.course-card:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: var(--shadow-lg);
+}
+
+.course-card h3 {
+  font-family: var(--font-heading);
+  font-size: 1.1rem;
+  font-weight: 800;
+  margin: 0;
+  color: var(--text-primary);
+}
+
+.course-card p {
+  color: var(--text-secondary);
+  font-size: 0.88rem;
+  line-height: 1.6;
+  margin: 0;
+  flex: 1;
+}
+
+/* ══════════════════════════════════════════════════════════════
+   LEARNING PATHS
+══════════════════════════════════════════════════════════════ */
+
+/* ══════════════════════════════════════════════════════════════
+   FEATURE CARDS
+══════════════════════════════════════════════════════════════ */
+
+/* ══════════════════════════════════════════════════════════════
+   SKILL CARDS (About)
+══════════════════════════════════════════════════════════════ */
+
+/* ══════════════════════════════════════════════════════════════
+   JOURNEY (About)
+══════════════════════════════════════════════════════════════ */
+
+/* ══════════════════════════════════════════════════════════════
+   SECURITY CALLOUT (About)
+══════════════════════════════════════════════════════════════ */
+
+/* ══════════════════════════════════════════════════════════════
+   STACK TAGS
+══════════════════════════════════════════════════════════════ */
+
+/* Force light colors inside the dark stack section wrapper */
+
+/* ══════════════════════════════════════════════════════════════
+   CTA
+══════════════════════════════════════════════════════════════ */
+
+/* ══════════════════════════════════════════════════════════════
+   RESPONSIVE
+══════════════════════════════════════════════════════════════ */
+@media (max-width: 768px) {
+  .home-container { padding: 2rem 1rem; }
+  .hero-title { font-size: 2.4rem; }
+  .hero-subtitle { font-size: 0.98rem; }
+  .hero-stats { gap: 1.5rem; }
+  .section-title { font-size: 1.7rem; }
+  
+  
+  
+  
+  
+  
+  
+}
+
+@media (max-width: 480px) {
+  .hero-title { font-size: 1.9rem; }
+  
+  
+  
+  .hero-stats { gap: 1.25rem; }
+}

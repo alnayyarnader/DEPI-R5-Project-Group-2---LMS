@@ -1,0 +1,1004 @@
+/* =====================================================================
+   AUTH — sign in / sign up / recovery
+   Laid over the same minimal backdrop as the landing hero, wearing the
+   app's neo-brutalist chrome: ink borders, hard offset shadows, Outfit
+   headings, Inter prose.
+
+   Two skins driven by the global [data-theme] switch:
+     light -> page white, ink-on-white panels
+     dark  -> page navy, ice-blue offsets on navy panels
+   ===================================================================== */
+
+/* The backdrop the whole login family sits on.
+
+   This replaced a three.js starfield. The scene had to be skipped on
+   low-power devices, so the login screen looked like two different products
+   depending on the visitor's hardware — and it pulled a heavy lazy chunk in
+   front of the one page a user needs to load fast. Flat CSS costs nothing
+   and renders identically everywhere.
+
+   Its first flat version was one pale wash on the page colour, which read as
+   an empty field: the layout leaves the left half of a wide viewport almost
+   bare, and one near-transparent blob has nothing to hold that space. It is
+   now an aurora in the brand blue — the same blue as the primary button —
+   built from three layers:
+
+     sky      base page colour with a floor that deepens toward the bottom
+     ::before the aurora itself: a brand-blue bloom top-left, a cyan sweep
+              across the top-right, an indigo pool along the bottom. Drifts
+              on a slow loop; transform only, so it stays on the compositor
+     ::after  a faint blueprint grid with the vignette painted over it, which
+              is what fades the grid out toward the frame — one layer doing
+              the work of a mask
+
+   Every colour is a token defined on .auth-stage, so the whole backdrop
+   follows the theme switch with the rest of the page. */
+.auth-sky {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  background-color: var(--bg-primary);
+  background-image:
+    linear-gradient(180deg, transparent 34%, var(--ax-sky-deep) 100%);
+}
+
+.auth-sky::before {
+  content: '';
+  position: absolute;
+  /* Overhang the viewport so the drift never walks an edge into view. */
+  inset: -22%;
+  background:
+    radial-gradient(40% 44% at 24% 20%, var(--ax-aurora-a) 0%, transparent 63%),
+    radial-gradient(36% 34% at 74% 10%, var(--ax-aurora-b) 0%, transparent 62%),
+    radial-gradient(52% 40% at 52% 98%, var(--ax-aurora-c) 0%, transparent 66%);
+  animation: auth-aurora-drift 26s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+@keyframes auth-aurora-drift {
+  0% { transform: translate3d(-2%, -1%, 0) scale(1); }
+  50% { transform: translate3d(2.5%, 1.5%, 0) scale(1.08); }
+  100% { transform: translate3d(-1%, 3%, 0) scale(1.04); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auth-sky::before {
+    animation: none;
+  }
+}
+
+.auth-sky::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  /* Vignette first: later layers paint underneath, so it is what dissolves
+     the grid into the corners. */
+  background-image:
+    radial-gradient(125% 105% at 50% 40%, transparent 40%, var(--ax-sky-vignette) 100%),
+    linear-gradient(to right, var(--ax-sky-grid) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--ax-sky-grid) 1px, transparent 1px);
+  background-size: auto, 72px 72px, 72px 72px;
+}
+
+.auth-stage {
+  position: relative;
+  z-index: 1;
+  flex: 1; /* .app-container is a flex row; claim the whole viewport */
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: 1.25rem clamp(1rem, 4vw, 3rem) 2rem;
+  font-family: var(--font-body);
+  color: var(--ax-body);
+
+  /* ── Daylight palette (default) ── */
+  --ax-accent: #2563eb;
+  --ax-accent-hover: #1d4ed8;
+  --ax-accent-ink: #ffffff;
+  --ax-head: #0f172a;
+  --ax-body: #334155;
+  --ax-muted: #475569;
+  --ax-panel: rgba(255, 255, 255, 0.92);
+  --ax-field: #ffffff;
+  --ax-field-soft: #f0f9ff;
+  --ax-chip: rgba(240, 249, 255, 0.88);
+  --ax-line: #334155;
+  --ax-line-soft: rgba(51, 65, 85, 0.45);
+  --ax-shadow: #1e293b;
+  --ax-danger: #b91c1c;
+  --ax-danger-bg: rgba(254, 226, 226, 0.92);
+  --ax-ok: #047857;
+  --ax-ok-bg: rgba(209, 250, 229, 0.92);
+  --ax-halo: 0 0 6px rgba(255, 255, 255, 1), 0 0 15px rgba(255, 255, 255, 0.95);
+  --ax-scrim: rgba(240, 249, 255, 0.9);
+
+  /* ── Backdrop layers (see .auth-sky) ──
+     Daylight takes the same three aurora hues at a fraction of the strength:
+     the ink-on-white panels need the page to stay bright behind them.
+
+     Every layer here is tinted blue, never neutral. Slate greys — a slate
+     floor, a slate grid, a slate vignette — are what turned this skin muddy:
+     grey over near-white does not read as depth, it reads as dirt. Blue at the
+     same lightness keeps the page clean and puts the daylight skin in the same
+     colour story as the dark one. */
+  --ax-aurora-a: rgba(37, 99, 235, 0.2);
+  --ax-aurora-b: rgba(14, 165, 233, 0.16);
+  --ax-aurora-c: rgba(99, 102, 241, 0.12);
+  --ax-sky-deep: rgba(219, 234, 254, 0.72);
+  --ax-sky-grid: rgba(37, 99, 235, 0.07);
+  --ax-sky-vignette: rgba(37, 99, 235, 0.05);
+
+  /* ── Brutalist shape tokens ── */
+  --ax-bd: 3px solid var(--ax-line);
+  --ax-bd-thin: 2px solid var(--ax-line);
+  --ax-sh-sm: 3px 3px 0 var(--ax-shadow);
+  --ax-sh: 5px 5px 0 var(--ax-shadow);
+  --ax-sh-lg: 8px 8px 0 var(--ax-shadow);
+  --ax-r: 10px;
+  --ax-r-sm: 6px;
+}
+
+/* ── Deep-space palette ──
+   A black offset shadow would vanish against the void, so the dark skin
+   throws an ice-blue one instead — same shape language, still readable. */
+[data-theme="dark"] .auth-stage {
+  --ax-accent: #6ea8ff;
+  --ax-accent-hover: #8dbcff;
+  --ax-accent-ink: #05070f;
+  --ax-head: #eef4ff;
+  --ax-body: rgba(214, 226, 248, 0.88);
+  --ax-muted: rgba(158, 178, 212, 0.82);
+  --ax-panel: rgba(12, 20, 40, 0.86);
+  --ax-field: rgba(5, 11, 26, 0.72);
+  --ax-field-soft: rgba(140, 170, 235, 0.1);
+  --ax-chip: rgba(140, 170, 235, 0.12);
+  --ax-line: #6c8ac4;
+  --ax-line-soft: rgba(108, 138, 196, 0.55);
+  --ax-shadow: rgba(126, 200, 255, 0.34);
+  --ax-danger: #ffb4b4;
+  --ax-danger-bg: rgba(94, 20, 32, 0.55);
+  --ax-ok: #86efac;
+  --ax-ok-bg: rgba(6, 78, 59, 0.5);
+  --ax-halo:
+    0 0 7px rgba(3, 6, 16, 0.96), 0 0 18px rgba(3, 6, 16, 0.88),
+    0 0 34px rgba(3, 6, 16, 0.7);
+  --ax-scrim: rgba(8, 14, 30, 0.62);
+
+  /* Deep space carries the aurora at full strength — anything paler sinks
+     into the navy and the page reads flat again. The bloom is the same
+     #2563eb family as the primary button, so the page has one blue. */
+  --ax-aurora-a: rgba(37, 99, 235, 0.72);
+  /* Sky blue rather than true cyan: #22d3ee over navy turns teal and pulls the
+     top-right corner out of the blue family the rest of the page lives in. */
+  --ax-aurora-b: rgba(56, 189, 248, 0.26);
+  --ax-aurora-c: rgba(79, 70, 229, 0.42);
+  --ax-sky-deep: rgba(2, 5, 16, 0.94);
+  --ax-sky-grid: rgba(141, 172, 232, 0.085);
+  --ax-sky-vignette: rgba(2, 5, 16, 0.78);
+}
+
+.auth-stage :where(h1, h2, h3) {
+  font-family: var(--font-heading);
+  color: var(--ax-head);
+}
+
+/* ══════════════════════════════════════════════════════════════
+   TOP BAR
+══════════════════════════════════════════════════════════════ */
+.auth-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+/* On phones the globe's crescent sits directly behind this, so the brand gets
+   the same frosted chip as the buttons opposite it rather than floating bare
+   over whatever landmass happens to be rotating past. */
+.auth-home-link {
+  display: inline-flex;
+  padding: 0.35rem 0.8rem 0.35rem 0.4rem;
+  background: var(--ax-chip);
+  border: var(--ax-bd-thin);
+  border-radius: 999px;
+  text-decoration: none;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+/* The wordmark inherits the app's global text colour, which is tuned for a
+   solid page background rather than open sky. Re-ink it per skin. */
+.auth-topbar .auth-home-link span {
+  color: var(--ax-head) !important;
+}
+
+.auth-topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.auth-ghost-link,
+.auth-theme-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: var(--ax-chip);
+  color: var(--ax-head);
+  border: var(--ax-bd-thin);
+  border-radius: var(--ax-r-sm);
+  box-shadow: var(--ax-sh-sm);
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 0.82rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  text-decoration: none;
+  padding: 0.5rem 0.9rem;
+  cursor: pointer;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  transition:
+    transform 0.12s ease,
+    box-shadow 0.12s ease,
+    background 0.2s ease;
+}
+
+.auth-theme-btn {
+  width: 2.45rem;
+  padding: 0.5rem 0;
+  justify-content: center;
+}
+
+.auth-ghost-link:hover,
+.auth-theme-btn:hover {
+  color: var(--ax-head);
+  background: var(--ax-panel);
+  transform: translate(-2px, -2px);
+  box-shadow: var(--ax-sh);
+}
+
+.auth-ghost-link:active,
+.auth-theme-btn:active {
+  transform: translate(2px, 2px);
+  box-shadow: none;
+}
+
+/* ══════════════════════════════════════════════════════════════
+   LAYOUT — pitch column beside the card
+══════════════════════════════════════════════════════════════ */
+.auth-layout {
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 27rem);
+  align-items: center;
+  gap: clamp(2rem, 6vw, 5rem);
+  width: 100%;
+  max-width: 78rem;
+  margin: 0 auto;
+  padding: clamp(1.5rem, 5vh, 3.5rem) 0;
+}
+
+/* ── Pitch column ──
+   Sits over open sky and the drifting globe, so display type carries a halo
+   in the page's own sky colour and the small lines get a soft scrim. A bright
+   glow bleeds through thin antialiased stems and washes them out at body
+   size — that is why the two treatments differ. */
+.auth-pitch {
+  max-width: 32rem;
+}
+
+.auth-pitch-eyebrow {
+  display: inline-block;
+  width: fit-content;
+  margin-bottom: 1rem;
+  padding: 0.35rem 1rem;
+  background: var(--ax-chip);
+  border: var(--ax-bd-thin);
+  border-radius: 999px;
+  color: var(--ax-head);
+  font-family: var(--font-heading);
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+/* `balance` is what keeps the last word off a line of its own: the natural
+   break put "Welcome back to the" on one line and left "orbit." stranded.
+   Browsers without it fall back to the old ragged break, which still reads. */
+.auth-pitch-title {
+  font-size: clamp(2.2rem, 4.4vw, 3.4rem);
+  font-weight: 900;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  margin-bottom: 1rem;
+  text-wrap: balance;
+  text-shadow: var(--ax-halo);
+}
+
+.auth-pitch-blurb {
+  /* Narrow enough that the em dash stays on the first line rather than
+     leading the second one. */
+  max-width: 25rem;
+  font-size: 1.05rem;
+  line-height: 1.6;
+  color: var(--ax-head);
+  /* The scrim needs to reach past the text to fade out, but the text itself
+     has to stay on the column's left edge with the headline and the pills —
+     hence padding out and the same amount of margin back. */
+  padding: 0.7rem 1.1rem;
+  margin: 0 0 0 -1.1rem;
+  /* A flat panel here used to be invisible against a near-flat page. Over the
+     aurora it reads as a stray rectangle, so the scrim fades out before it
+     reaches its own edges — same contrast under the text, no box. */
+  background: radial-gradient(115% 150% at 26% 50%, var(--ax-scrim) 0%, transparent 76%);
+  border-radius: var(--ax-r);
+}
+
+/* Three outlined capsules stacked on top of each other read as buttons the
+   visitor is meant to press, and they are not — they are a feature list. A
+   ruled list carries the same three facts without the toy shapes: rows
+   separated by hairlines, one square-cornered icon tile per row, in the same
+   ink language as the form panel opposite. */
+.auth-pitch-points {
+  list-style: none;
+  margin: 2rem 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  width: fit-content;
+  max-width: 100%;
+  border-top: 1px solid var(--ax-line-soft);
+}
+
+.auth-pitch-points li {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  width: 100%;
+  padding: 0.85rem 0.25rem;
+  border-bottom: 1px solid var(--ax-line-soft);
+  color: var(--ax-head);
+  font-size: 0.95rem;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+}
+
+.auth-point-icon {
+  display: grid;
+  place-items: center;
+  width: 1.9rem;
+  height: 1.9rem;
+  flex-shrink: 0;
+  background: var(--ax-accent);
+  color: var(--ax-accent-ink);
+  border-radius: var(--ax-r-sm);
+  font-size: 0.78rem;
+}
+
+/* ══════════════════════════════════════════════════════════════
+   CARD
+══════════════════════════════════════════════════════════════ */
+.auth-card {
+  width: 100%;
+  padding: clamp(1.5rem, 3vw, 2.25rem);
+  background: var(--ax-panel);
+  border: var(--ax-bd);
+  border-radius: var(--ax-r);
+  box-shadow: var(--ax-sh-lg);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  animation: authCardIn 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes authCardIn {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.auth-card-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin-bottom: 1rem;
+  padding: 0.3rem 0.8rem;
+  background: var(--ax-field-soft);
+  border: 2px solid var(--ax-line);
+  border-radius: 999px;
+  color: var(--ax-head);
+  font-family: var(--font-heading);
+  font-size: 0.7rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+.auth-card-title {
+  font-size: 1.7rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  margin-bottom: 0.35rem;
+}
+
+.auth-card-sub {
+  color: var(--ax-muted);
+  font-size: 0.92rem;
+  margin-bottom: 1.5rem;
+}
+
+/* ── Segmented mode switch ──
+   The indicator is one sliding block behind both labels, so the active label
+   turning bold can never reflow the pair. */
+.auth-tabs {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0;
+  margin-bottom: 1.5rem;
+  padding: 4px;
+  background: var(--ax-field-soft);
+  border: var(--ax-bd-thin);
+  border-radius: var(--ax-r-sm);
+}
+
+.auth-tabs-indicator {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  width: calc(50% - 4px);
+  background: var(--ax-accent);
+  border-radius: 4px;
+  transition: left 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.auth-tabs-indicator[data-side="left"] {
+  left: 4px;
+}
+.auth-tabs-indicator[data-side="right"] {
+  left: 50%;
+}
+
+.auth-tab {
+  position: relative;
+  z-index: 1;
+  padding: 0.6rem 0.5rem;
+  background: transparent;
+  border: none;
+  border-radius: 4px;
+  color: var(--ax-muted);
+  font-family: var(--font-heading);
+  font-size: 0.82rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.auth-tab.is-active {
+  color: var(--ax-accent-ink);
+}
+
+/* ══════════════════════════════════════════════════════════════
+   FORM
+══════════════════════════════════════════════════════════════ */
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+}
+
+.auth-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.85rem;
+}
+
+.auth-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  min-width: 0;
+}
+
+.auth-label-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.auth-label {
+  color: var(--ax-head);
+  font-family: var(--font-heading);
+  font-size: 0.74rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  padding: 0;
+}
+
+.auth-control {
+  display: flex;
+  align-items: center;
+  background: var(--ax-field);
+  border: var(--ax-bd-thin);
+  border-radius: var(--ax-r-sm);
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease,
+    transform 0.15s ease;
+}
+
+.auth-control:focus-within {
+  border-color: var(--ax-accent);
+  box-shadow: var(--ax-sh-sm);
+  transform: translate(-1px, -1px);
+}
+
+.auth-control-icon {
+  width: 2.55rem;
+  flex-shrink: 0;
+  text-align: center;
+  color: var(--ax-muted);
+  font-size: 0.9rem;
+  transition: color 0.15s ease;
+}
+
+.auth-control:focus-within .auth-control-icon {
+  color: var(--ax-accent);
+}
+
+.auth-input {
+  flex: 1;
+  min-width: 0;
+  padding: 0.78rem 0.9rem 0.78rem 0;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: var(--ax-head);
+  font-family: var(--font-body);
+  font-size: 0.98rem;
+}
+
+.auth-input::placeholder {
+  color: var(--ax-muted);
+  opacity: 0.65;
+}
+
+/* Chrome paints its own autofill background straight over ours; an inset
+   shadow is the only thing it honours. */
+.auth-input:-webkit-autofill,
+.auth-input:-webkit-autofill:hover,
+.auth-input:-webkit-autofill:focus {
+  -webkit-text-fill-color: var(--ax-head);
+  -webkit-box-shadow: inset 0 0 0 100px var(--ax-field);
+  caret-color: var(--ax-head);
+  transition: background-color 9999s ease-in-out 0s;
+}
+
+.auth-reveal-btn {
+  flex-shrink: 0;
+  width: 2.6rem;
+  padding: 0.6rem 0;
+  background: transparent;
+  border: none;
+  color: var(--ax-muted);
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: color 0.15s ease;
+}
+
+.auth-reveal-btn:hover {
+  color: var(--ax-accent);
+}
+
+.auth-hint {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.78rem;
+  color: var(--ax-muted);
+}
+
+.auth-hint-warn {
+  color: var(--ax-danger);
+  font-weight: 600;
+}
+
+.auth-inline-link {
+  color: var(--ax-accent);
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.auth-inline-link:hover {
+  color: var(--ax-accent-hover);
+  text-decoration: underline;
+}
+
+/* ── Password strength ── */
+.auth-strength {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.auth-strength-bars {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 3px;
+  flex: 1;
+}
+
+.auth-strength-bars span {
+  height: 6px;
+  background: var(--ax-field-soft);
+  border: 1px solid var(--ax-line-soft);
+  border-radius: 2px;
+  transition: background 0.25s ease;
+}
+
+.auth-strength-bars span.is-filled {
+  background: var(--ax-strength, #f59e0b);
+}
+
+.auth-strength-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ax-strength, var(--ax-muted));
+}
+
+.auth-strength[data-score="0"] {
+  --ax-strength: #ef4444;
+}
+.auth-strength[data-score="1"] {
+  --ax-strength: #f97316;
+}
+.auth-strength[data-score="2"] {
+  --ax-strength: #eab308;
+}
+.auth-strength[data-score="3"] {
+  --ax-strength: #22c55e;
+}
+.auth-strength[data-score="4"] {
+  --ax-strength: #10b981;
+}
+
+/* ── Role picker — radios drawn as brutalist tiles ── */
+.auth-roles {
+  border: none;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+
+.auth-roles legend {
+  margin-bottom: 0.5rem;
+  padding: 0;
+}
+
+.auth-role-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.6rem;
+}
+
+.auth-role {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.2rem;
+  padding: 0.75rem 0.4rem;
+  background: var(--ax-field);
+  border: var(--ax-bd-thin);
+  border-radius: var(--ax-r-sm);
+  color: var(--ax-body);
+  text-align: center;
+  cursor: pointer;
+  transition:
+    transform 0.12s ease,
+    box-shadow 0.12s ease,
+    background 0.2s ease,
+    color 0.2s ease;
+}
+
+/* Visually hidden, but still the focusable control — keyboard users get the
+   ring on the tile through :focus-visible below. */
+.auth-role input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.auth-role i {
+  font-size: 1.05rem;
+  color: var(--ax-muted);
+  transition: color 0.2s ease;
+}
+
+.auth-role-label {
+  font-family: var(--font-heading);
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: var(--ax-head);
+}
+
+.auth-role-blurb {
+  font-size: 0.68rem;
+  color: var(--ax-muted);
+  line-height: 1.3;
+}
+
+.auth-role:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: var(--ax-sh-sm);
+}
+
+.auth-role.is-active {
+  background: var(--ax-accent);
+  border-color: var(--ax-line);
+  box-shadow: var(--ax-sh-sm);
+}
+
+.auth-role.is-active i,
+.auth-role.is-active .auth-role-label,
+.auth-role.is-active .auth-role-blurb {
+  color: var(--ax-accent-ink);
+}
+
+.auth-role:has(input:focus-visible) {
+  outline: 3px solid var(--ax-accent);
+  outline-offset: 2px;
+}
+
+/* ── Submit ── */
+.auth-submit-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  margin-top: 0.35rem;
+  padding: 0.9rem 1.25rem;
+  background: var(--ax-accent);
+  color: var(--ax-accent-ink);
+  border: var(--ax-bd);
+  border-radius: var(--ax-r-sm);
+  box-shadow: var(--ax-sh-sm);
+  font-family: var(--font-heading);
+  font-size: 0.95rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  cursor: pointer;
+  transition:
+    transform 0.12s ease,
+    box-shadow 0.12s ease,
+    background 0.2s ease;
+}
+
+.auth-submit-btn:hover:not(:disabled) {
+  background: var(--ax-accent-hover);
+  transform: translate(-2px, -2px);
+  box-shadow: var(--ax-sh);
+}
+
+.auth-submit-btn:active:not(:disabled) {
+  transform: translate(3px, 3px);
+  box-shadow: none;
+}
+
+.auth-submit-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.auth-spin {
+  animation: authSpin 0.9s linear infinite;
+}
+
+@keyframes authSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ── Messages ── */
+.auth-error-msg,
+.auth-success-msg {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-bottom: 1.1rem;
+  padding: 0.75rem 1rem;
+  border: var(--ax-bd-thin);
+  border-radius: var(--ax-r-sm);
+  font-size: 0.88rem;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+.auth-error-msg {
+  background: var(--ax-danger-bg);
+  border-color: var(--ax-danger);
+  color: var(--ax-danger);
+  animation: authShake 0.4s ease;
+}
+
+.auth-success-msg {
+  background: var(--ax-ok-bg);
+  border-color: var(--ax-ok);
+  color: var(--ax-ok);
+}
+
+@keyframes authShake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  20%,
+  60% {
+    transform: translateX(-5px);
+  }
+  40%,
+  80% {
+    transform: translateX(5px);
+  }
+}
+
+/* ── Footer switch ── */
+.auth-switch {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+  margin-top: 1.5rem;
+  padding-top: 1.25rem;
+  border-top: 2px dashed var(--ax-line-soft);
+  font-size: 0.88rem;
+  color: var(--ax-muted);
+}
+
+.auth-pending-card {
+  text-align: center;
+}
+
+.auth-pending-icon {
+  width: 4.25rem;
+  height: 4.25rem;
+  display: grid;
+  place-items: center;
+  margin: 0 auto 1rem;
+  border: 1px solid var(--cxc-accent, #fbbf24);
+  border-radius: 50%;
+  color: var(--cxc-accent, #fbbf24);
+  font-size: 1.6rem;
+  background: color-mix(in srgb, var(--cxc-accent, #fbbf24) 12%, transparent);
+}
+
+.auth-pending-note {
+  margin: 1.25rem 0;
+  padding: 0.9rem;
+  border-radius: 0.75rem;
+  color: var(--text-secondary);
+  background: var(--bg-tertiary);
+  font-size: 0.9rem;
+  line-height: 1.55;
+}
+
+.auth-pending-link {
+  display: flex;
+  justify-content: center;
+  text-decoration: none;
+}
+
+.switch-btn {
+  background: transparent;
+  border: none;
+  padding: 0;
+  color: var(--ax-accent);
+  font-family: var(--font-body);
+  font-size: 0.88rem;
+  font-weight: 800;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.switch-btn:hover {
+  color: var(--ax-accent-hover);
+  text-decoration: underline;
+}
+
+/* ── Focus visibility, everywhere ── */
+.auth-stage :where(a, button, input):focus-visible {
+  outline: 3px solid var(--ax-accent);
+  outline-offset: 2px;
+}
+
+/* ══════════════════════════════════════════════════════════════
+   RESPONSIVE
+══════════════════════════════════════════════════════════════ */
+@media (max-width: 1024px) {
+  .auth-layout {
+    grid-template-columns: minmax(0, 27rem);
+    justify-content: center;
+    gap: 2rem;
+  }
+
+  /* The globe retreats to a crescent above the card on narrow viewports, so
+     the pitch column would collide with it — drop it and keep the card. */
+  .auth-pitch {
+    display: none;
+  }
+}
+
+@media (max-width: 560px) {
+  .auth-stage {
+    padding: 1rem 0.9rem 1.75rem;
+  }
+
+  .auth-ghost-link span {
+    display: none;
+  }
+
+  .auth-ghost-link {
+    width: 2.45rem;
+    padding: 0.5rem 0;
+    justify-content: center;
+  }
+
+  .auth-row {
+    grid-template-columns: 1fr;
+  }
+
+  .auth-role-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .auth-role {
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 0.6rem;
+    text-align: left;
+    padding: 0.6rem 0.8rem;
+  }
+
+  .auth-role-blurb {
+    margin-left: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auth-card,
+  .auth-error-msg,
+  .auth-spin {
+    animation: none;
+  }
+
+  .auth-tabs-indicator,
+  .auth-control,
+  .auth-role,
+  .auth-submit-btn {
+    transition: none;
+  }
+}

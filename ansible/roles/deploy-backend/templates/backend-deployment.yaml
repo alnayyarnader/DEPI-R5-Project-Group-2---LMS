@@ -1,0 +1,26 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: backend-deployment
+  namespace: "{{ app_environment }}"
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: backend
+  template:
+    metadata:
+      labels:
+        app: backend
+    spec:
+      containers:
+      - name: backend
+        image: alnayyarnader/depi-backend:latest
+        imagePullPolicy: Always
+        ports:
+        - containerPort: {{ backend_port }}
+        envFrom:
+        - configMapRef:
+            name: "{{ app_environment }}-configmap"
+        - secretRef:
+            name: "{{ app_environment }}-secrets"

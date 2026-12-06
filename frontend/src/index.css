@@ -1,0 +1,582 @@
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800;900&family=Nunito:wght@400;600;700;800;900&family=Inter:wght@300;400;500;600;700;800&display=swap');
+
+:root {
+  /* =====================================================================
+     LIGHT THEME — "The Sunny Workshop" (Neo-Brutalist)
+     ===================================================================== */
+  
+  /* Backgrounds */
+  --bg-primary: #F8FAFC;
+  --bg-secondary: #F0F9FF;
+  --bg-tertiary: #E0F2FE;
+  
+  /* Foreground / Text */
+  --text-primary: #0F172A;
+  --text-secondary: #334155;
+  --text-muted: #64748B;
+  
+  /* Primary Brand (Vibrant Blue) */
+  --brand-primary: #2563EB;
+  --brand-primary-hover: #1D4ED8;
+  --brand-light: rgba(37, 99, 235, 0.08);
+  
+  /* Accent Colors (Calm Palette) */
+  --accent-yellow: #E0E7FF;
+  --accent-orange: #DBEAFE;
+  --accent-peach: #D1FAE5;
+  --accent-rose: #FCE7F3;
+  
+  /* Semantic Colors */
+  --success: #10B981;
+  --warning: #F59E0B;
+  --error: #EF4444;
+  --info: #3B82F6;
+
+  /* Borders & Neo-Brutalist Shadows */
+  --border-color: #334155;
+  --border-width: 2.5px;
+  --shadow-color: #1E293B;
+  --shadow-sm: 3px 3px 0px 0px var(--shadow-color);
+  --shadow-md: 5px 5px 0px 0px var(--shadow-color);
+  --shadow-lg: 8px 8px 0px 0px var(--shadow-color);
+  --shadow-hover: 6px 6px 0px 0px var(--shadow-color);
+  
+  /* Card Surfaces */
+  --card-bg: #FFFFFF;
+  --card-border: var(--border-width) solid var(--border-color);
+  
+  /* Dot grid */
+  --dot-color: rgba(100, 116, 139, 0.25);
+
+  /* Spacing & Radii — Neo-Brutalist uses minimal rounding */
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  
+  /* Typography */
+  --font-heading: 'Outfit', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-body: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+
+  /* Data colours — one per measure, the same on every chart, card and
+     legend: a review is always amber, attendance always cyan. Deep enough
+     for 3:1 against white cards. */
+  --data-review: #D97706;
+  --data-tasks: #2563EB;
+  --data-attendance: #0891B2;
+  --data-exams: #059669;
+  --data-score: #7C3AED;
+  --data-ontime: #DB2777;
+  --chart-grid: rgba(100, 116, 139, 0.28);
+}
+
+/* `data-cosmic-space` is set by CosmicScene once the home-page scroll journey
+   climbs out of the atmosphere. The sky behind the page is deep space by then,
+   so the light palette would leave dark text stranded on black — the dark skin
+   is the only readable one out there, whatever theme the visitor picked. */
+[data-theme='dark'],
+[data-cosmic-space='1'] {
+  /* =====================================================================
+     DARK THEME — Navy slate (Neo-Brutalist)
+     Every surface and border is tinted toward the navy page. Cards and borders
+     used to be neutral zinc (#27272A / #52525B), which read as a second colour
+     family laid over the blue background on every dashboard screen.
+     ===================================================================== */
+  
+  /* Backgrounds */
+  --bg-primary: #0F172A;
+  --bg-secondary: #1E293B;
+  --bg-tertiary: #334155;
+  
+  /* Foreground / Text */
+  --text-primary: #F8FAFC;
+  --text-secondary: #E2E8F0;
+  --text-muted: #94A3B8;
+  
+  /* Primary Brand */
+  --brand-primary: #3B82F6;
+  --brand-primary-hover: #2563EB;
+  --brand-light: rgba(59, 130, 246, 0.15);
+  
+  /* Accent Colors (Calm Palette) */
+  --accent-yellow: #1E3A8A;
+  --accent-orange: #1E40AF;
+  --accent-peach: #065F46;
+  --accent-rose: #831843;
+  
+  /* Semantic Colors */
+  --success: #10B981;
+  --warning: #D97706;
+  --error: #E11D48;
+  --info: #3B82F6;
+
+  /* Borders & Shadows */
+  --border-color: #334463;
+  --border-width: 2px;
+  --shadow-color: #000000;
+  --shadow-sm: 3px 3px 0px 0px var(--shadow-color);
+  --shadow-md: 5px 5px 0px 0px var(--shadow-color);
+  --shadow-lg: 8px 8px 0px 0px var(--shadow-color);
+  --shadow-hover: 6px 6px 0px 0px var(--brand-primary);
+  
+  /* Card Surfaces */
+  --card-bg: #162033;
+  --card-border: var(--border-width) solid var(--border-color);
+
+  /* Dot grid */
+  --dot-color: rgba(148, 163, 184, 0.1);
+
+  /* Data colours, lifted to read on navy. */
+  --data-review: #FBBF24;
+  --data-tasks: #60A5FA;
+  --data-attendance: #22D3EE;
+  --data-exams: #34D399;
+  --data-score: #A78BFA;
+  --data-ontime: #F472B6;
+  --chart-grid: rgba(148, 163, 184, 0.16);
+}
+
+/* =====================================================================
+   GLOBAL RESETS & BASE STYLES
+   ===================================================================== */
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: var(--font-body);
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+/* ── Dot grid background ── */
+body {
+  background-image: radial-gradient(circle, var(--dot-color) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+/* ── Screen-reader-only text ── */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ── Route-level code-splitting fallback ── */
+.route-fallback {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 60vh;
+  width: 100%;
+}
+
+.route-fallback-spinner {
+  width: 32px;
+  height: 32px;
+  border: 3px solid var(--border-color, rgba(127, 127, 127, 0.35));
+  border-top-color: var(--brand-primary, #3b82f6);
+  border-radius: 50%;
+  animation: routeFallbackSpin 0.8s linear infinite;
+}
+
+@keyframes routeFallbackSpin {
+  to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .route-fallback-spinner { animation: none; }
+}
+
+/* ── Pet jump animation ── */
+@keyframes petJump {
+  0%   { transform: translateY(0) scaleX(1); }
+  20%  { transform: translateY(-28px) scaleX(0.95); }
+  40%  { transform: translateY(-48px) scaleX(0.9); }
+  55%  { transform: translateY(-32px) scaleX(0.95); }
+  70%  { transform: translateY(-12px) scaleX(1); }
+  85%  { transform: translateY(-4px) scaleX(1.02); }
+  100% { transform: translateY(0) scaleX(1); }
+}
+
+@keyframes petShadowPulse {
+  0%, 100% { transform: scaleX(1); opacity: 0.35; }
+  40%       { transform: scaleX(0.5); opacity: 0.15; }
+}
+
+@keyframes petIdle {
+  0%, 100% { transform: translateY(0); }
+  50%       { transform: translateY(-3px); }
+}
+
+@keyframes petWiggle {
+  0%, 100% { transform: rotate(0deg) scale(1.08); }
+  25%       { transform: rotate(-8deg) scale(1.1); }
+  75%       { transform: rotate(8deg) scale(1.1); }
+}
+
+/* ── Pet responsive ── */
+@media (max-width: 600px) {
+  /* Smaller pet on mobile */
+  .pet-sprite { width: 56px !important; height: 56px !important; }
+}
+@keyframes petFloat {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  33%       { transform: translateY(-6px) rotate(-3deg); }
+  66%       { transform: translateY(-3px) rotate(3deg); }
+}
+
+@keyframes petBob {
+  0%, 100% { transform: scaleY(1) scaleX(1); }
+  40%       { transform: scaleY(0.92) scaleX(1.06); }
+  70%       { transform: scaleY(1.04) scaleX(0.97); }
+}
+
+@keyframes petSpin {
+  0%   { transform: rotate(0deg) translateY(0); }
+  25%  { transform: rotate(5deg) translateY(-4px); }
+  75%  { transform: rotate(-5deg) translateY(-4px); }
+  100% { transform: rotate(0deg) translateY(0); }
+}
+
+@keyframes petPulse {
+  0%, 100% { transform: scale(1); }
+  50%       { transform: scale(1.08); }
+}
+
+@keyframes petShake {
+  0%, 100% { transform: translateX(0); }
+  20%       { transform: translateX(-4px) rotate(-4deg); }
+  40%       { transform: translateX(4px) rotate(4deg); }
+  60%       { transform: translateX(-3px) rotate(-2deg); }
+  80%       { transform: translateX(3px) rotate(2deg); }
+}
+
+@keyframes petDrip {
+  0%, 100% { transform: scaleY(1) translateY(0); }
+  50%       { transform: scaleY(1.06) translateY(2px); }
+}
+
+@keyframes petStomp {
+  0%, 100% { transform: translateY(0) scaleX(1); }
+  30%       { transform: translateY(-8px) scaleX(0.95); }
+  60%       { transform: translateY(2px) scaleX(1.05); }
+}
+
+@keyframes petSway {
+  0%, 100% { transform: rotate(0deg); transform-origin: bottom center; }
+  30%       { transform: rotate(6deg); transform-origin: bottom center; }
+  70%       { transform: rotate(-6deg); transform-origin: bottom center; }
+}
+
+/* Hover glow pulse */
+@keyframes petGlow {
+  0%, 100% { filter: drop-shadow(0 0 4px var(--pet-glow)); }
+  50%       { filter: drop-shadow(0 0 10px var(--pet-glow)); }
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-heading);
+  color: var(--text-primary);
+  font-weight: 400;
+  line-height: 1.2;
+  margin-bottom: 0.5rem;
+}
+
+a {
+  color: var(--brand-primary);
+  text-decoration: none;
+  transition: color var(--transition);
+}
+
+/* Anchors styled as buttons carry their own hover colours. Without the
+   exclusion this rule repaints their label brand blue — which on a brand blue
+   fill is a label that disappears the moment the pointer touches it. */
+a:not([class*='btn']):hover {
+  color: var(--brand-primary-hover);
+}
+
+button {
+  font-family: var(--font-body);
+  cursor: pointer;
+  border: none;
+  outline: none;
+}
+
+/* Base App Layout */
+.app-container {
+  display: flex;
+  min-height: 100vh;
+  width: 100%;
+}
+
+.main-content {
+  flex-grow: 1;
+  padding: 2rem;
+  overflow-y: auto;
+  margin-left: 260px;
+  transition: margin-left var(--transition);
+}
+
+@media (max-width: 1024px) {
+  .main-content {
+    margin-left: 0;
+    padding: 1.5rem;
+  }
+}
+
+/* =====================================================================
+   NEO-BRUTALIST UTILITY CLASSES
+   ===================================================================== */
+
+/* Replaces glass-panel — now a brutalist card */
+.glass-panel {
+  background: var(--card-bg);
+  border: var(--card-border);
+  box-shadow: var(--shadow-md);
+  border-radius: var(--radius-md);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.glass-panel:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: var(--shadow-lg);
+}
+
+/* Gradient text is replaced by solid-color bold */
+.gradient-text {
+  color: var(--brand-primary);
+  -webkit-text-fill-color: var(--brand-primary);
+}
+
+/* Avatar — brutalist style */
+.avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-sm);
+  background: var(--accent-yellow);
+  color: var(--text-primary);
+  border: 2px solid var(--border-color);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 0.85rem;
+  flex-shrink: 0;
+  font-family: var(--font-body);
+}
+
+/* Neo-Brutalist Button Base */
+.nb-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.65rem 1.25rem;
+  font-weight: 700;
+  font-size: 0.9rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  border: var(--card-border);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-sm);
+  transition:
+    transform 0.1s ease,
+    box-shadow 0.1s ease,
+    background-color 0.16s ease,
+    border-color 0.16s ease,
+    color 0.16s ease;
+  cursor: pointer;
+}
+
+/* The lift is shared; the colour belongs to the variant, since what reads as
+   "darker" on a filled button and on an outlined one are opposite moves. */
+.nb-btn:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: var(--shadow-md);
+}
+
+.nb-btn:active {
+  transform: translate(2px, 2px);
+  box-shadow: none;
+}
+
+.nb-btn-primary {
+  background: var(--brand-primary);
+  color: #FFFFFF;
+}
+
+/* Deeper on hover, label unchanged. --brand-primary-hover is a step darker
+   than --brand-primary in both themes, so this reads the same way in each. */
+.nb-btn-primary:hover {
+  background: var(--brand-primary-hover);
+  color: #FFFFFF;
+}
+
+.nb-btn-secondary {
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+}
+
+/* The outlined one goes the other way: it picks up the brand on its rim and
+   its label rather than darkening a fill it does not really have. */
+.nb-btn-secondary:hover {
+  background: var(--bg-tertiary);
+  border-color: var(--brand-primary);
+  color: var(--brand-primary);
+}
+
+.nb-btn-lg {
+  padding: 0.85rem 1.75rem;
+  font-size: 1.05rem;
+}
+
+/* Badge */
+.nb-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.2rem 0.65rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  border: 2px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  background: var(--accent-yellow);
+  color: var(--text-primary);
+}
+
+.nb-badge-orange {
+  background: var(--accent-orange);
+}
+
+.nb-badge-peach {
+  background: var(--accent-peach);
+}
+
+.nb-badge-red {
+  background: var(--brand-primary);
+  color: #FFFFFF;
+}
+
+/* Progress Bar — Neo-Brutalist */
+.nb-progress {
+  width: 100%;
+  height: 14px;
+  background: var(--bg-tertiary);
+  border: 2px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+
+.nb-progress-fill {
+  height: 100%;
+  background: var(--brand-primary);
+  transition: width 0.6s ease;
+}
+
+.nb-progress-fill-green {
+  background: var(--success);
+}
+
+/* Animations */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes pulse {
+  0%, 100% { box-shadow: 0 0 0 4px rgba(239,68,68,0.2); }
+  50%       { box-shadow: 0 0 0 8px rgba(239,68,68,0.05); }
+}
+
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes popIn {
+  0% { opacity: 0; transform: scale(0.9) translate(2px, 2px); }
+  70% { transform: scale(1.02) translate(-1px, -1px); }
+  100% { opacity: 1; transform: scale(1) translate(0, 0); }
+}
+
+/* Scrollbar Styling */
+::-webkit-scrollbar {
+  width: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg-primary);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-color);
+  border: 2px solid var(--bg-primary);
+  border-radius: 0;
+}
+
+/* ══════════════════════════════════════════════════════════════
+   PAGE TRANSITIONS & SCROLL REVEAL ANIMATIONS
+══════════════════════════════════════════════════════════════ */
+@keyframes slideUpFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.page-animate {
+  animation: slideUpFadeIn 0.45s cubic-bezier(0.215, 0.61, 0.355, 1) forwards;
+  width: 100%;
+}
+
+.reveal {
+  opacity: 0;
+  transition: opacity 0.8s cubic-bezier(0.215, 0.61, 0.355, 1),
+              transform 0.8s cubic-bezier(0.215, 0.61, 0.355, 1);
+  will-change: transform, opacity;
+}
+
+.reveal.fade-in {
+  transform: scale(0.96);
+}
+
+.reveal.slide-up {
+  transform: translateY(32px);
+}
+
+.reveal.slide-left {
+  transform: translateX(32px);
+}
+
+.reveal.slide-right {
+  transform: translateX(-32px);
+}
+
+.reveal.reveal-visible {
+  opacity: 1;
+  transform: translate(0) scale(1);
+}
+
+/* ═══ AG LOGO BRAND STYLING ═══ */
+.ag-logo-mark img {
+  transition: transform 0.25s ease;
+}
