@@ -100,11 +100,11 @@ jobs:
   terraform-deploy:
     name: "Terraform Deploy (${{ github.event.inputs.target_env || 'production' }})"
     runs-on: ubuntu-latest
-    needs: [sonarqube-testing]
+    needs: [build-and-push,sonarqube-testing]
     if: >
       always() &&
       (github.event_name == 'push' || github.event.inputs.action == 'deploy') &&
-      (needs.sonarqube-testing.result == 'success' || needs.sonarqube-testing.result == 'skipped')
+      (needs.sonarqube-testing.result == 'success')
     defaults:
       run:
         working-directory: ./terraform
@@ -280,7 +280,11 @@ jobs:
     name: "Configuring K8s Env on AWS EC2 Instance via Ansible"
     runs-on: ubuntu-latest
     needs: [terraform-deploy]
-    if: github.event_name == 'push' || github.event.inputs.action == 'deploy'
+    if: >
+      always() &&
+      (github.event_name == 'push' || github.event.inputs.action == 'deploy') &&
+      (needs.terraform-deploy.result == 'success')
+    
     steps:
       - name: 1. Checkout GitHub Repository
         uses: actions/checkout@v4
