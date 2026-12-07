@@ -13,8 +13,7 @@ on:
         type: choice
         options:
           - production
-          - staging
-          - dev
+          
       action:
         description: "Choose Infrastructure Action"
         required: true
