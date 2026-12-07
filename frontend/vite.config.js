@@ -98,12 +98,18 @@ const isLocalHostname = (hostname) => (
   /^127(?:\.\d{1,3}){3}$/.test(hostname)
 )
 
+// An empty value is allowed: it means "same origin". The bundle then calls
+// /api and /socket.io relative to whatever address the page was opened from,
+// and the ingress in front of the app routes them to the backend. Nothing
+// about the server's address is baked into the image, so one image runs on
+// localhost, on an IP that changes, or behind a domain.
+//
+// A value that IS set still has to be a non-local HTTPS origin: a cross-origin
+// API address is baked into the bundle, so it must be a safe one.
 const validatePublicOrigin = (name, rawValue) => {
   const value = rawValue?.trim()
 
-  if (!value) {
-    throw new Error(`${name} is required for production builds.`)
-  }
+  if (!value) return null
 
   let url
   try {
@@ -149,14 +155,25 @@ const validateOptionalPublicEndpoint = (name, rawValue) => {
   return url.origin
 }
 
-export const validateBuildEnvironment = (env) => ({
-  apiOrigin: validatePublicOrigin('VITE_API_BASE', env.VITE_API_BASE),
-  socketOrigin: validatePublicOrigin('VITE_SOCKET_URL', env.VITE_SOCKET_URL),
-  errorOrigin: validateOptionalPublicEndpoint('VITE_ERROR_ENDPOINT', env.VITE_ERROR_ENDPOINT),
-})
+export const validateBuildEnvironment = (env) => {
+  const apiOrigin = validatePublicOrigin('VITE_API_BASE', env.VITE_API_BASE)
+  // Same fallback as getSocketUrl() in src/utils/apiUrl.js: no socket origin
+  // means the socket goes wherever the API goes (or to the page's origin).
+  const socketOrigin = env.VITE_SOCKET_URL?.trim()
+    ? validatePublicOrigin('VITE_SOCKET_URL', env.VITE_SOCKET_URL)
+    : apiOrigin
+
+  return {
+    apiOrigin,
+    socketOrigin,
+    errorOrigin: validateOptionalPublicEndpoint('VITE_ERROR_ENDPOINT', env.VITE_ERROR_ENDPOINT),
+  }
+}
 
 const createContentSecurityPolicy = ({ apiOrigin, socketOrigin, errorOrigin }) => {
-  const socketWebSocketOrigin = `wss://${new URL(socketOrigin).host}`
+  // Same-origin sockets need no entry: 'self' already allows ws:/wss: to the
+  // page's own host.
+  const socketWebSocketOrigin = socketOrigin ? `wss://${new URL(socketOrigin).host}` : null
   const connectSources = [
     ...new Set(["'self'", apiOrigin, socketOrigin, socketWebSocketOrigin, errorOrigin]),
   ].filter(Boolean)

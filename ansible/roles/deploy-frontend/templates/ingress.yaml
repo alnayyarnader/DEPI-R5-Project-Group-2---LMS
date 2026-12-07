@@ -3,11 +3,29 @@ kind: Ingress
 metadata:
   name: "{{ app_environment }}-ingress"
   namespace: "{{ app_environment }}"
+  annotations:
+    nginx.ingress.kubernetes.io/proxy-body-size: "25m"
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "3600"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "3600"
 spec:
   ingressClassName: nginx
   rules:
   - http:
       paths:
+      - path: /api
+        pathType: Prefix
+        backend:
+          service:
+            name: {{ backend_host }}
+            port:
+              number: {{ backend_port }}
+      - path: /socket.io
+        pathType: Prefix
+        backend:
+          service:
+            name: {{ backend_host }}
+            port:
+              number: {{ backend_port }}
       - path: /
         pathType: Prefix
         backend:

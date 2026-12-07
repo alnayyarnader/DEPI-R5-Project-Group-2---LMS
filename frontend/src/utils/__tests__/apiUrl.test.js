@@ -27,7 +27,22 @@ describe('API and Socket.IO URL configuration', () => {
     expect(getSocketUrl({ DEV: true, MODE: 'development' })).toBe(
       'http://localhost:3000'
     );
-    expect(getSocketUrl({ DEV: false, MODE: 'production' })).toBe('');
+  });
+
+  it('uses the page origin in production when no socket origin is configured', () => {
+    // Same-origin deployment: the ingress routes /socket.io to the backend.
+    // An empty string would make socket.io-client connect to "https://".
+    const socketUrl = getSocketUrl({ DEV: false, MODE: 'production' });
+
+    expect(socketUrl).toBe(window.location.origin);
+    expect(socketUrl).not.toBe('');
+  });
+
+  it('keeps API calls relative when no API origin is configured', () => {
+    const env = { DEV: false, MODE: 'production' };
+
+    expect(getApiBaseUrl(env)).toBe('');
+    expect(buildApiUrl('/api/v1/auth/login', env)).toBe('/api/v1/auth/login');
   });
 
   it('prefers the explicit socket origin and supports the legacy API alias locally', () => {
@@ -44,13 +59,35 @@ describe('API and Socket.IO URL configuration', () => {
 });
 
 describe('production build environment validation', () => {
-  it('requires both public origins', () => {
-    expect(() => validateBuildEnvironment({})).toThrow(
-      'VITE_API_BASE is required for production builds.'
-    );
-    expect(() => validateBuildEnvironment({
+  it('builds in same-origin mode when no origins are configured', () => {
+    // No address is baked into the bundle, so the image does not depend on
+    // the server's IP or domain.
+    expect(validateBuildEnvironment({})).toEqual({
+      apiOrigin: null,
+      socketOrigin: null,
+      errorOrigin: null,
+    });
+    expect(validateBuildEnvironment({ VITE_API_BASE: '  ', VITE_SOCKET_URL: '' })).toEqual({
+      apiOrigin: null,
+      socketOrigin: null,
+      errorOrigin: null,
+    });
+  });
+
+  it('lets the socket follow the API origin when only the API origin is set', () => {
+    expect(validateBuildEnvironment({
       VITE_API_BASE: 'https://api.example.com',
-    })).toThrow('VITE_SOCKET_URL is required for production builds.');
+    })).toEqual({
+      apiOrigin: 'https://api.example.com',
+      socketOrigin: 'https://api.example.com',
+      errorOrigin: null,
+    });
+  });
+
+  it('still validates a socket origin that is set on its own', () => {
+    expect(() => validateBuildEnvironment({
+      VITE_SOCKET_URL: 'http://socket.example.com',
+    })).toThrow('VITE_SOCKET_URL must use HTTPS for production builds.');
   });
 
   it('rejects insecure, local, and path-based origins', () => {

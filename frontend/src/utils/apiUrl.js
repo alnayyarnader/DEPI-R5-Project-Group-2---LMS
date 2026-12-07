@@ -23,5 +23,11 @@ export const getSocketUrl = (env = import.meta.env) => {
 
   if (configuredUrl) return configuredUrl;
 
-  return env.DEV || env.MODE === 'development' ? 'http://localhost:3000' : '';
+  if (env.DEV || env.MODE === 'development') return 'http://localhost:3000';
+
+  // Same-origin deployment: the ingress routes /socket.io to the backend, so
+  // the socket connects to the address the page was opened from. An empty
+  // string is not that: socket.io-client turns '' into "https://" with no host
+  // and never connects.
+  return typeof window !== 'undefined' ? window.location.origin : undefined;
 };
