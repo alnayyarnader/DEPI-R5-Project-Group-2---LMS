@@ -1,0 +1,34 @@
+# Dependencies and build output
+node_modules
+dist
+build
+.vite
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+
+# Local runtime data and logs
+*.db
+ruvector.db
+*.log
+npm-debug.log*
+
+# Auto-generated static assets (copied during npm run build)
+public/excalidraw-assets
+public/sandbox/pyodide
+
+# Version control, CI/CD, and editor/agent files
+.git
+.gitignore
+.github
+.claude
+.kiro
+.vscode
+.idea
+.antigravityrules
+AGENTS.md
+Jenkinsfile.frontend
+vercel.json
+README.md
