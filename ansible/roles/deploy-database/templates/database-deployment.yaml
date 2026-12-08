@@ -17,7 +17,7 @@ spec:
       - name: database
         image: mongo:7-jammy
         ports:
-        - containerPort: {{ db_port }}
+        - containerPort: 1273
         envFrom:
         - configMapRef:
             name: "{{ app_environment }}-configmap"
