@@ -63,16 +63,48 @@ jobs:
             ${{ secrets.DOCKER_HUB_USERNAME }}/depi-frontend:${{ github.sha }}
 
   
-
-  # ==================== 2A. TERRAFORM DEPLOY ====================
-  terraform-deploy:
-    name: "Infrastructure Deployment via Terraform"
+  sonarqube-testing:
+    name: "SonarQube Code Analysis"
     runs-on: ubuntu-latest
     needs: [build-and-push]
     if: >
       always() &&
-      (github.event_name == 'push' || github.event.inputs.action == 'deploy')
-      
+      (github.event_name == 'push' || github.event.inputs.action == 'deploy') &&
+      (needs.build-and-push.result == 'success' || needs.build-and-push.result == 'skipped')
+
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # Full history required for accurate blame & new-code metrics
+
+      - name: SonarQube Scan
+        uses: SonarSource/sonarqube-scan-action@v4
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+          SONAR_HOST_URL: ${{ secrets.SONAR_HOST_URL }}
+
+      - name: SonarQube Quality Gate Check
+        uses: SonarSource/sonarqube-quality-gate-action@v1
+        timeout-minutes: 5
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+          SONAR_HOST_URL: ${{ secrets.SONAR_HOST_URL }}
+        with:
+          scanMetadataReportFile: .scannerwork/report-task.txt
+
+
+  
+  # ==================== 2A. TERRAFORM DEPLOY ====================
+  terraform-deploy:
+    name: "Infrastructure Deployment via Terraform"
+    runs-on: ubuntu-latest
+    needs: [build-and-push,sonarqube-testing]
+    if: >
+      always() &&
+      (github.event_name == 'push' || github.event.inputs.action == 'deploy') &&
+      (needs.sonarqube-testing.result == 'success')
     defaults:
       run:
         working-directory: ./terraform
