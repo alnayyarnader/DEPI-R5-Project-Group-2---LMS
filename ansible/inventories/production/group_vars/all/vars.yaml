@@ -8,9 +8,12 @@ frontend_port: 80
 backend_host: backend-svc
 backend_port: 5000
 db_host: database-svc
-db_port: 5432
-# db_name: postgres
-# db_user: postgres
+db_port: 27017
+db_name: lms
+db_user: lmsadmin
+# db_port: 5432
+# # db_name: postgres
+# # db_user: postgres
 node_env: production
 salt_rounds: 12
 jwt_token_expires_in: "15m"

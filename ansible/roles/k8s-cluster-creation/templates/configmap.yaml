@@ -4,15 +4,17 @@ metadata:
   name: "{{ app_environment }}-configmap"
   namespace: "{{ app_environment }}"
 data:
-  node_env: "{{ node_env }}"
-  salt_rounds: "{{ salt_rounds }}"
-  jwt_token_expires_in: "{{ jwt_token_expires_in }}"
-  jwt_refresh_expires_in: "{{ jwt_refresh_expires_in }}"
-  email_port: "{{ email_port }}"
-  email_secure: "{{ email_secure }}"
-  trust_proxy: "{{ trust_proxy }}"
-  log_to_disk: "{{ log_to_disk }}"
-  scheduler_enabled: "{{ scheduler_enabled }}"
+  NODE_ENV: "{{ node_env }}"
+  PORT: "{{ backend_port }}"
+  SALT_ROUNDS: "{{ salt_rounds }}"
+  JWT_TOKEN_EXPIRES_IN: "{{ jwt_token_expires_in }}"
+  JWT_REFRESH_EXPIRES_IN: "{{ jwt_refresh_expires_in }}"
+  EMAIL_PORT: "{{ email_port }}"
+  EMAIL_SECURE: "{{ email_secure }}"
+  TRUST_PROXY: "{{ trust_proxy }}"
+  LOG_TO_DISK: "{{ log_to_disk }}"
+  SCHEDULER_ENABLED: "{{ scheduler_enabled }}"
+  MONGO_INITDB_ROOT_USERNAME: "{{ db_user }}"
 
   APP_NAMESPACE: "{{ app_environment }}"
   FRONTEND_HOST: "{{ frontend_host }}"
@@ -21,9 +23,19 @@ data:
   BACKEND_PORT: "{{ backend_port }}"
   DB_HOST: "{{ db_host }}"
   DB_PORT: "{{ db_port }}"
-  # DB_NAME: "{{ db_name }}"
-  # DB_USER: "{{ db_user }}"
-  # Standard PostgreSQL image variables
-  PGPORT: "{{ db_port }}"
-  # POSTGRES_DB: "{{ db_name }}"
-  # POSTGRES_USER: "{{ db_user }}"
+  {# DB_NAME: "{{ db_name }}" #}
+  {# DB_USER: "{{ db_user }}" #}
+  {# Standard PostgreSQL image variables #}
+  {# PGPORT: "{{ db_port }}" #}
+  {# POSTGRES_DB: "{{ db_name }}" #}
+  {# POSTGRES_USER: "{{ db_user }}" #}
+
+  {# node_env: "{{ node_env }}" #}
+  {# salt_rounds: "{{ salt_rounds }}" #}
+  {# jwt_token_expires_in: "{{ jwt_token_expires_in }}" #}
+  {# jwt_refresh_expires_in: "{{ jwt_refresh_expires_in }}" #}
+  {# email_port: "{{ email_port }}" #}
+  {# email_secure: "{{ email_secure }}" #}
+  {# trust_proxy: "{{ trust_proxy }}" #}
+  {# log_to_disk: "{{ log_to_disk }}" #}
+  {# scheduler_enabled: "{{ scheduler_enabled }}" #}

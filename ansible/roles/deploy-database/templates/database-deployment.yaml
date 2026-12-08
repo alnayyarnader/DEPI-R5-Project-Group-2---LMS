@@ -5,6 +5,8 @@ metadata:
   namespace: "{{ app_environment }}"
 spec:
   replicas: 1
+  strategy:
+    type: Recreate
   selector:
     matchLabels:
       app: database
@@ -23,11 +25,12 @@ spec:
             name: "{{ app_environment }}-configmap"
         - secretRef:
             name: "{{ app_environment }}-secrets"
-        # --- container side directory to be persistent and mapped to the pod volume database-storage ---
+        {# --- container side directory to be persistent and mapped to the pod volume database-storage --- #}
         volumeMounts:
         - name: database-storage
-          mountPath: /var/lib/postgresql/data
-      # --- pod persistent volume named database-storage at the POD Level ---
+          {# mountPath: /var/lib/postgresql/data #}
+          mountPath: /data/db
+      {# --- pod persistent volume named database-storage at the POD Level --- #}
       volumes:
       - name: database-storage
         persistentVolumeClaim:
