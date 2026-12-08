@@ -18,7 +18,7 @@ spec:
         image: alnayyarnader/depi-frontend:latest
         imagePullPolicy: Always
         ports:
-        - containerPort: 80
+        - containerPort: {{ frontend_port }}
         envFrom:
         - configMapRef:
             name: "{{ app_environment }}-configmap"
