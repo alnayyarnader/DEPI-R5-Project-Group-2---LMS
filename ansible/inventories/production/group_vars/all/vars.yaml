@@ -3,6 +3,14 @@ app_environment: production
 k8s_validate_tls_certs: false
 
 # Unified 3-Tier Application Configuration
+frontend_host: frontend-svc
+frontend_port: 80
+backend_host: backend-svc
+backend_port: 5000
+db_host: database-svc
+db_port: 5432
+# db_name: postgres
+# db_user: postgres
 node_env: production
 salt_rounds: 12
 jwt_token_expires_in: "15m"
