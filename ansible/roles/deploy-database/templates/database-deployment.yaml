@@ -15,9 +15,9 @@ spec:
     spec:
       containers:
       - name: database
-        image: mongo:7-jammy
+        image: postgres:15-alpine
         ports:
-        - containerPort: 1273
+        - containerPort: {{ db_port }}
         envFrom:
         - configMapRef:
             name: "{{ app_environment }}-configmap"
