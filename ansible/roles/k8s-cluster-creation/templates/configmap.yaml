@@ -5,12 +5,12 @@ metadata:
   namespace: "{{ app_environment }}"
 data:
   APP_NAMESPACE: "{{ app_environment }}"
-  node_env: {{ node_env }}
-  salt_rounds: {{ salt_rounds }}
-  jwt_token_expires_in: {{ jwt_token_expires_in }}
-  jwt_refresh_expires_in: {{ jwt_refresh_expires_in }}
-  email_port: {{ email_port }}
-  email_secure: {{ email_secure }}
-  trust_proxy: {{ trust_proxy }}
-  log_to_disk: {{ log_to_disk }}
-  scheduler_enabled: {{ scheduler_enabled }}
+  node_env: "{{ node_env }}"
+  salt_rounds: "{{ salt_rounds }}"
+  jwt_token_expires_in: "{{ jwt_token_expires_in }}"
+  jwt_refresh_expires_in: "{{ jwt_refresh_expires_in }}"
+  email_port: "{{ email_port }}"
+  email_secure: "{{ email_secure }}"
+  trust_proxy: "{{ trust_proxy }}"
+  log_to_disk: "{{ log_to_disk }}"
+  scheduler_enabled: "{{ scheduler_enabled }}"
