@@ -23,19 +23,3 @@ data:
   BACKEND_PORT: "{{ backend_port }}"
   DB_HOST: "{{ db_host }}"
   DB_PORT: "{{ db_port }}"
-  {# DB_NAME: "{{ db_name }}" #}
-  {# DB_USER: "{{ db_user }}" #}
-  {# Standard PostgreSQL image variables #}
-  {# PGPORT: "{{ db_port }}" #}
-  {# POSTGRES_DB: "{{ db_name }}" #}
-  {# POSTGRES_USER: "{{ db_user }}" #}
-
-  {# node_env: "{{ node_env }}" #}
-  {# salt_rounds: "{{ salt_rounds }}" #}
-  {# jwt_token_expires_in: "{{ jwt_token_expires_in }}" #}
-  {# jwt_refresh_expires_in: "{{ jwt_refresh_expires_in }}" #}
-  {# email_port: "{{ email_port }}" #}
-  {# email_secure: "{{ email_secure }}" #}
-  {# trust_proxy: "{{ trust_proxy }}" #}
-  {# log_to_disk: "{{ log_to_disk }}" #}
-  {# scheduler_enabled: "{{ scheduler_enabled }}" #}
