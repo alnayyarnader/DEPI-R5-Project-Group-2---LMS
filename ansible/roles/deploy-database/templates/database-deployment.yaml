@@ -15,7 +15,7 @@ spec:
     spec:
       containers:
       - name: database
-        image: postgres:15-alpine
+        image: mongo:7-jammy
         ports:
         - containerPort: {{ db_port }}
         envFrom:
