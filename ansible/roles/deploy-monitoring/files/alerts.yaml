@@ -1,0 +1,7 @@
+groups:
+  - name: node_exporter_alerts
+    interval: 30s
+    rules:
+      - alert: HighCpuUsage
+        expr: node_cpu_seconds_total{mode="idle"} > 30
+        for: 10s

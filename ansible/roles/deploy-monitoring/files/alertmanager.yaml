@@ -1,0 +1,26 @@
+global:
+  resolve_timeout: 60m
+  smtp_smarthost: 'smtp.gmail.com:587'
+  smtp_from: 'nader.adv01@gmail.com'
+  smtp_auth_username: 'nader.adv01@gmail.com'
+  smtp_auth_password_file: '/etc/alertmanager/smtp_password.txt'
+  smtp_require_tls: true
+
+
+route:
+  receiver: 'default-webhook-receiver'
+  routes:
+    - receiver: 'default-webhook-receiver'
+      continue: true
+    - receiver: 'email-receiver'
+
+receivers:
+  - name: 'default-webhook-receiver'
+    webhook_configs:
+      - url: "https://webhook.site/02e26f12-195d-40cc-9198-59aced0aa9fe"
+        send_resolved: true
+
+  - name: 'email-receiver'
+    email_configs:
+      - to: 'nader.adv01@gmail.com'
+        send_resolved: true

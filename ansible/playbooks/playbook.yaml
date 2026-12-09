@@ -5,3 +5,4 @@
     - deploy-database
     - deploy-backend
     - deploy-frontend
+    - deploy-monitoring

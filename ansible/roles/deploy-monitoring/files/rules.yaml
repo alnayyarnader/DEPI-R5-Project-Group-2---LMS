@@ -1,0 +1,6 @@
+groups:
+  - name: node_exporter_rules
+    interval: 30s
+    rules:
+      - record: HighCpuUsage
+        expr: node_cpu_seconds_total{mode="idle"} > 30
