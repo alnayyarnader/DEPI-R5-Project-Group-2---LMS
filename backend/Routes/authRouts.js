@@ -10,7 +10,6 @@ import {
   restrictedToController,
   forgotPasswordController,
   resetPasswordController,
-  verifyEmailController,
   impersonateController,
   generateApiKeyController,
   bootstrapAdminController,
@@ -141,7 +140,6 @@ router.post("/bootstrap-admin", validate(bootstrapAdminSchema), bootstrapAdminCo
 
 router.post("/forgot-password", validate(forgotPasswordSchema), forgotPasswordController);
 router.post("/reset-password/:token", validate(tokenParamSchema, "params"), validate(resetPasswordSchema), resetPasswordController);
-router.get("/verify-email/:token", validate(tokenParamSchema, "params"), verifyEmailController);
 
 router.use(protectionController);
 

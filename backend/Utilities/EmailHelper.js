@@ -11,21 +11,6 @@ const createTransporter = () =>
     },
   });
 
-export const sendVerificationEmail = async ({ to, verifyUrl, userName }) => {
-  const transporter = createTransporter();
-  await transporter.sendMail({
-    from: `"LMS" <${process.env.EMAIL_USER}>`,
-    to,
-    subject: "Verify your email address",
-    html: `
-      <p>Hi ${userName},</p>
-      <p>Thanks for signing up! Please verify your email address (link valid 24 hours):</p>
-      <a href="${verifyUrl}" style="color:#4f46e5;font-weight:bold">Verify my email</a>
-      <p>If you did not sign up, ignore this email.</p>
-    `,
-  });
-};
-
 export const sendWeeklySummaryEmail = async ({ to, userName, summary }) => {
   const transporter = createTransporter();
   await transporter.sendMail({

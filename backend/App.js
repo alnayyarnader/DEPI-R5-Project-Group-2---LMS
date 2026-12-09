@@ -381,17 +381,6 @@ app.get("/api/v1/health", async (req, res) => {
   });
 });
 
-// ─── 12. Request Timeout Middleware ───────────────────────────────────────────
-app.use((req, res, next) => {
-  res.setTimeout(30000, () => {
-    res.status(408).json({
-      status: "error",
-      message: "Request timeout",
-    });
-  });
-  next();
-});
-
 // ─── 12. Routes ────────────────────────────────────────────────────────────────
 app.use("/api/v1/auth", authRouter);
 app.use("/api/v1/user", userRouter);
