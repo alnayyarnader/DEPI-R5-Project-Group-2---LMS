@@ -36,3 +36,15 @@
     state: present
     definition: "{{ lookup('template', 'ingress.yaml') | from_yaml }}"
     validate_certs: "{{ k8s_validate_tls_certs }}"
+
+
+- name: [necessary task] Create initial admin user in the backend
+  ansible.builtin.command:
+    cmd: >
+      kubectl exec -n production deploy/backend-deployment --
+      node scripts/createAdmin.js
+      --email=admin@example.com
+      --name="Admin"
+      --username=admin
+  register: create_admin
+  changed_when: create_admin.rc == 0
