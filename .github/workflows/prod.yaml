@@ -303,7 +303,7 @@ jobs:
           TARGET_ENV: ${{ github.event.inputs.target_env || 'production' }}
         working-directory: ./ansible
         run: |
-          EC2_IP="${{ needs.terraform-deploy.outputs.my_server_public_ip }}"
+          EC2_IP="${{ needs.terraform-provisioning.outputs.my_server_public_ip }}"
           mkdir -p inventories/$TARGET_ENV
           cat << EOF > inventories/$TARGET_ENV/hosts.yaml
           all:
