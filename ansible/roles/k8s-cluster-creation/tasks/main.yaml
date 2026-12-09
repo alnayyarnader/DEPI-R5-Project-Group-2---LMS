@@ -55,7 +55,9 @@
     definition: "{{ lookup('template', 'secrets.yaml') | from_yaml }}"
     validate_certs: "{{ k8s_validate_tls_certs }}"
 
-- name: Deploy Nginx Ingress Controller
+
+- name: Deploy Ingress Controller on K8S Cluster Control-plane Node
   kubernetes.core.k8s:
     state: present
-    src: https://raw.githubusercontent.com/kubernetes/ingress-nginx/main/deploy/static/provider/kind/deploy.yaml
+    definition: "{{ lookup('file', 'ingress-controller.yaml') | from_yaml_all }}"
+    validate_certs: "{{ k8s_validate_tls_certs }}"
