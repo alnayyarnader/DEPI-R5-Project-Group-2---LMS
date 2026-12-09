@@ -38,7 +38,7 @@
     validate_certs: "{{ k8s_validate_tls_certs }}"
 
 
-- name: [necessary task] Create initial admin user in the backend
+- name: Create initial admin user in the backend
   ansible.builtin.command:
     cmd: >
       kubectl exec -n production deploy/backend-deployment --
