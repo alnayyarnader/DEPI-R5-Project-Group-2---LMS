@@ -42,8 +42,8 @@ services:
     restart: unless-stopped
     network_mode: host
     volumes:
-      - ./prometheus/alertmanager.yml:/etc/alertmanager/alertmanager.yml:ro
-      - ./prometheus/smtp_password.txt:/etc/alertmanager/smtp_password.txt:ro
+      - ./alertmanager.yml:/etc/alertmanager/alertmanager.yml:ro
+      - ./smtp_password.txt:/etc/alertmanager/smtp_password.txt:ro
       - alertmanager_data:/alertmanager
     command:
       - "--config.file=/etc/alertmanager/alertmanager.yml"
