@@ -26,7 +26,8 @@ on:
 
 jobs:
   # ==================== 1. BUILD & PUSH IMAGES ====================
-  build-and-push:
+  build-and-push-images:
+    name: "Build and Push Frontend & Backend Docker Images to DockerHub"
     if: github.event_name == 'push' || github.event.inputs.action == 'deploy'
     runs-on: ubuntu-latest
     steps:
@@ -62,7 +63,8 @@ jobs:
             ${{ secrets.DOCKER_HUB_USERNAME }}/depi-frontend:latest
             ${{ secrets.DOCKER_HUB_USERNAME }}/depi-frontend:${{ github.sha }}
 
-  
+ 
+ # ==================== 2. TESTING PHASE OF DockerHub IMAGES via SonarQube====================
   sonarqube-testing:
     name: "SonarQube Code Analysis"
     runs-on: ubuntu-latest
@@ -96,9 +98,9 @@ jobs:
 
 
   
-  # ==================== 2A. TERRAFORM DEPLOY ====================
-  terraform-deploy:
-    name: "Infrastructure Deployment via Terraform"
+  # ==================== 3A. TERRAFORM INFRA PROVISIONING ====================
+  terraform-provisioning:
+    name: "Infrastructure Provisioning via Terraform"
     runs-on: ubuntu-latest
     needs: [build-and-push,sonarqube-testing]
     if: >
@@ -164,9 +166,9 @@ jobs:
           PUBLIC_IP=$(terraform output -raw public_ip)
           echo "public_ip=$PUBLIC_IP" >> "$GITHUB_OUTPUT"
 
-  # ==================== 2B. TERRAFORM STATUS ====================
-  terraform-status:
-    name: "Terraform Status Check"
+  # ==================== 3B. TERRAFORM STATUS ====================
+  terraform-infra-status:
+    name: "Check All Infrastructure Status via Terraform"
     runs-on: ubuntu-latest
     if: github.event_name == 'workflow_dispatch' && github.event.inputs.action == 'status'
     defaults:
@@ -197,7 +199,7 @@ jobs:
           terraform_wrapper: false
 
 
-      - name: Show Infrastructure State
+      - name: Show Current Infrastructure Details
         run: |
           BUCKET_NAME="${{ steps.tf_backend.outputs.bucket }}"
           if aws s3api head-bucket --bucket "$BUCKET_NAME" 2>/dev/null; then
@@ -214,9 +216,9 @@ jobs:
           fi
 
 
-  # ==================== 2C. TERRAFORM DESTROY ====================
-  terraform-destroy:
-    name: "Terraform Destroy Infrastructure & State"
+  # ==================== 3C. TERRAFORM DESTROY ====================
+  terraform-infra-destruction:
+    name: "Destroy All Infrastructure via Terraform"
     runs-on: ubuntu-latest
     if: github.event_name == 'workflow_dispatch' && github.event.inputs.action == 'destroy'
     defaults:
@@ -275,7 +277,8 @@ jobs:
             aws s3api delete-bucket --bucket "$BUCKET_NAME"
           fi
 
-  # ==================== 3. ANSIBLE CONFIGURATION ====================
+
+  # ==================== 4. REMOTE INFRA CONFIGURATION VIA ANSIBLE ====================
   ansible-configuration:
     name: "Configuring K8s on AWS EC2 Instance via Ansible"
     runs-on: ubuntu-latest

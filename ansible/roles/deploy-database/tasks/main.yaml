@@ -4,10 +4,10 @@
     definition: "{{ lookup('template', 'database-persistentvolumeclaim.yaml') | from_yaml }}"
     validate_certs: "{{ k8s_validate_tls_certs }}"
 
-- name: Apply Database Deployment
+- name: Apply Database StatefulSet
   kubernetes.core.k8s:
     state: present
-    definition: "{{ lookup('template', 'database-deployment.yaml') | from_yaml }}"
+    definition: "{{ lookup('template', 'database-statefulset.yaml') | from_yaml }}"
     validate_certs: "{{ k8s_validate_tls_certs }}"
 
 - name: Apply Database Service
