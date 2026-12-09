@@ -26,11 +26,6 @@
   changed_when: false
 
 
-- name: Wait 60 seconds for Admission Webhook endpoint propagation till proceed to next ansible task
-  ansible.builtin.pause:
-    seconds: 60
-
-
 - name: Apply ingress manifest dynamically based on the chosen environment
   kubernetes.core.k8s:
     state: present
@@ -48,3 +43,8 @@
       --username=admin
   register: create_admin
   changed_when: create_admin.rc == 0
+
+
+- name: Show create admin command output
+  ansible.builtin.debug:
+    var: create_admin.stdout_lines
