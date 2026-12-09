@@ -5,7 +5,7 @@ import Token from "../Models/Token.js";
 import AppErrorHelper from "../Utilities/AppErrorHelper.js";
 import { ComparePasswordHelper, hashPasswordHelper } from "../Utilities/HashHelper.js";
 import { generateToken, verifyRefreshToken, verifyAccessToken, signImpersonationToken } from "../Utilities/JwtHelper.js";
-import { sendPasswordResetEmail, sendVerificationEmail } from "../Utilities/EmailHelper.js";
+import { sendPasswordResetEmail } from "../Utilities/EmailHelper.js";
 import auditLog from "../Utilities/AuditLogger.js";
 import ensureStudentProfile from "../Utilities/StudentProfileHelper.js";
 import { randomUUID } from "crypto";
@@ -319,27 +319,6 @@ const ResetPasswordService = async (rawToken, newPassword) => {
   await Token.deleteMany({ userId: user._id });
 };
 
-// ─── Email Verification ───────────────────────────────────────────────────────
-const VerifyEmailService = async (rawToken) => {
-  const hashedToken = crypto.createHash("sha256").update(rawToken).digest("hex");
-
-  const user = await User.findOne({
-    emailVerificationToken: hashedToken,
-    emailVerificationExpires: { $gt: new Date() },
-  }).select("+emailVerificationToken +emailVerificationExpires");
-
-  if (!user) {
-    throw new AppErrorHelper("Verification link is invalid or has expired. Please sign up again.", 400);
-  }
-
-  user.emailVerified = true;
-  user.emailVerificationToken = undefined;
-  user.emailVerificationExpires = undefined;
-  await user.save({ validateBeforeSave: false });
-
-  return user;
-};
-
 // ─── Admin Impersonation ──────────────────────────────────────────────────────
 const ImpersonateService = async (adminUser, targetUserId, ip) => {
   const target = await User.findById(targetUserId).select("_id role FullName Email isActive");
@@ -391,7 +370,6 @@ export {
   restrictedToService,
   ForgotPasswordService,
   ResetPasswordService,
-  VerifyEmailService,
   ImpersonateService,
   GenerateApiKeyService,
   ValidateApiKeyService,

@@ -2,7 +2,7 @@ import AppErrorHelper from "../Utilities/AppErrorHelper.js";
 import CatchAsync from "../Utilities/CatchAsync.js";
 import { bootstrapAdminService } from "../Services/BootstrapService.js";
 
-import { refreshTokenService, LogOutService, LoginService, SignUpService, ProtectionService, ForgotPasswordService, ResetPasswordService, VerifyEmailService, ImpersonateService, GenerateApiKeyService } from "../Services/AuthServices.js";
+import { refreshTokenService, LogOutService, LoginService, SignUpService, ProtectionService, ForgotPasswordService, ResetPasswordService, ImpersonateService, GenerateApiKeyService } from "../Services/AuthServices.js";
 import { notifyAdmins } from "../Services/NotificationHelpers.js";
 
 const serializeAuthUser = (user) => {
@@ -213,16 +213,6 @@ const resetPasswordController = CatchAsync(async (req, res, _next) => {
   });
 });
 
-// ─── Email Verification ───────────────────────────────────────────────────────
-const verifyEmailController = CatchAsync(async (req, res) => {
-  const user = await VerifyEmailService(req.params.token);
-  res.status(200).json({
-    status: "success",
-    message: "Email verified successfully. You can now log in.",
-    data: { user: { _id: user._id, FullName: user.FullName, emailVerified: true } },
-  });
-});
-
 // ─── Admin: Impersonate User ─────────────────────────────────────────────────
 const impersonateController = CatchAsync(async (req, res) => {
   // req.ip, not the raw X-Forwarded-For header: app.set("trust proxy") already
@@ -256,7 +246,6 @@ export {
   restrictedToController,
   forgotPasswordController,
   resetPasswordController,
-  verifyEmailController,
   impersonateController,
   generateApiKeyController,
   bootstrapAdminController,
